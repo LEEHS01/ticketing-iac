@@ -1,21 +1,14 @@
-output "instance" {
-  value = {
-    (local.instance.name) = {
-      id        = aws_instance.this.id
-      public_ip = aws_instance.this.public_ip
-    }
-  }
+output "endpoint" {
+  value = "http://${module.platform.lb["web"].dns_name}:${local.infra.lb.listener_port}"
 }
 
-output "sg" {
-  value = {
-    (local.instance.name) = {
-      id   = aws_security_group.this.id
-      name = aws_security_group.this.name
-    }
-  }
+output "asg" {
+  value = module.workload.asg
 }
 
-output "web_endpoint" {
-  value = "http://${aws_instance.this.public_ip}:${local.instance.allow_access.port}"
+output "db" {
+  value = {
+    address = module.platform.db["main"].address
+    port    = module.platform.db["main"].port
+  }
 }

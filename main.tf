@@ -1,72 +1,41 @@
-resource "aws_iam_role" "this" {
-  name               = "${local.namespace}-iamrole-${local.iamrole.name}"
-  assume_role_policy = local.iamrole.assume_role_policy
+# 계층 사이의 연결은 여기에서만 한다. 의존 방향은 network → platform → workload 한 방향이다.
 
-  tags = {
-    Name = "${local.namespace}-iamrole-${local.iamrole.name}"
-  }
+module "network" {
+  source = "./modules/network"
+
+  namespace = local.namespace
 }
 
-resource "aws_iam_role_policy_attachment" "this" {
-  role       = aws_iam_role.this.name
-  policy_arn = local.iamrole.policy_arn
+module "platform" {
+  source = "./modules/platform"
+
+  namespace = local.namespace
+  vpc_id    = module.network.vpc["main"].id
+
+  lb_subnets           = [module.network.subnet["public-a"].id, module.network.subnet["public-b"].id]
+  lb_listener_port     = local.infra.lb.listener_port
+  lb_target_group_port = local.infra.lt.service_port
+
+  data_subnets       = [module.network.subnet["private-a"].id, module.network.subnet["private-b"].id]
+  data_allowed_cidrs = [module.network.subnet["private-a"].cidr_block, module.network.subnet["private-b"].cidr_block]
 }
 
-resource "aws_iam_instance_profile" "this" {
-  name = "${local.namespace}-iamprofile-${local.iamrole.name}"
-  role = aws_iam_role.this.name
+module "workload" {
+  source = "./modules/workload"
 
-  tags = {
-    Name = "${local.namespace}-iamprofile-${local.iamrole.name}"
-  }
-}
+  namespace = local.namespace
+  vpc_id    = module.network.vpc["main"].id
 
-# 서비스 포트만 연다. SSH(22)는 열지 않고 접속은 SSM Session Manager로 한다
-resource "aws_security_group" "this" {
-  name        = "${local.namespace}-sg-${local.instance.name}"
-  description = "${local.namespace} ${local.instance.name} instance"
-  vpc_id      = local.vpc_id
+  asg_subnets = [module.network.subnet["private-a"].id, module.network.subnet["private-b"].id]
+  lb_cidrs    = [module.network.subnet["public-a"].cidr_block, module.network.subnet["public-b"].cidr_block]
 
-  ingress {
-    from_port   = local.instance.allow_access.port
-    to_port     = local.instance.allow_access.port
-    protocol    = "tcp"
-    cidr_blocks = local.instance.allow_access.cidr_blocks
-  }
+  target_group_arns     = [module.platform.target_group["web"].arn]
+  instance_profile_name = module.platform.iamprofile["instance-web"].name
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  service_port   = local.infra.lt.service_port
+  image_tag      = local.infra.lt.image_tag
+  deploy_version = local.infra.asg.deploy_version
 
-  tags = {
-    Name = "${local.namespace}-sg-${local.instance.name}"
-  }
-}
-
-resource "aws_instance" "this" {
-  ami                         = local.instance.ami
-  instance_type               = local.instance.instance_type
-  subnet_id                   = local.instance.subnet_id
-  associate_public_ip_address = local.instance.associate_public_ip_address
-
-  vpc_security_group_ids = [aws_security_group.this.id]
-  iam_instance_profile   = aws_iam_instance_profile.this.name
-
-  user_data_base64            = local.instance.user_data_base64
-  user_data_replace_on_change = true
-
-  root_block_device {
-    volume_size = local.instance.volume_size
-    volume_type = "gp3"
-  }
-
-  # SSM 정책이 붙은 뒤에 인스턴스를 만든다
-  depends_on = [aws_iam_role_policy_attachment.this]
-
-  tags = {
-    Name = "${local.namespace}-instance-${local.instance.name}"
-  }
+  db    = module.platform.db["main"]
+  cache = module.platform.cache["main"]
 }
