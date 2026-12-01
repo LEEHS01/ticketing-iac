@@ -61,3 +61,23 @@ variable "cache" {
   })
   description = "Redis 접속 정보 (platform 출력)"
 }
+
+variable "instance_type" {
+  type        = string
+  description = "EC2 인스턴스 유형 (환경마다 다른 값)"
+}
+
+variable "asg_min_size" {
+  type        = number
+  description = "ASG 최소 인스턴스 수 (환경마다 다른 값)"
+}
+
+variable "asg_max_size" {
+  type        = number
+  description = "ASG 최대 인스턴스 수 (환경마다 다른 값)"
+}
+
+variable "asg_desired_capacity" {
+  type        = number
+  description = "ASG 희망 인스턴스 수 (환경마다 다른 값)"
+}

@@ -32,3 +32,13 @@ variable "data_allowed_cidrs" {
   type        = list(string)
   description = "RDS, ElastiCache 접근을 허용할 CIDR 목록 (private 서브넷 CIDR)"
 }
+
+variable "db_instance_class" {
+  type        = string
+  description = "RDS 인스턴스 클래스 (환경마다 다른 값)"
+}
+
+variable "cache_node_type" {
+  type        = string
+  description = "ElastiCache 노드 유형 (환경마다 다른 값)"
+}

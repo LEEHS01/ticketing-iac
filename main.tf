@@ -18,6 +18,9 @@ module "platform" {
 
   data_subnets       = [module.network.subnet["private-a"].id, module.network.subnet["private-b"].id]
   data_allowed_cidrs = [module.network.subnet["private-a"].cidr_block, module.network.subnet["private-b"].cidr_block]
+
+  db_instance_class = local.infra.db.instance_class
+  cache_node_type   = local.infra.cache.node_type
 }
 
 module "workload" {
@@ -34,7 +37,12 @@ module "workload" {
 
   service_port   = local.infra.lt.service_port
   image_tag      = local.infra.lt.image_tag
+  instance_type  = local.infra.lt.instance_type
   deploy_version = local.infra.asg.deploy_version
+
+  asg_min_size         = local.infra.asg.min_size
+  asg_max_size         = local.infra.asg.max_size
+  asg_desired_capacity = local.infra.asg.desired_capacity
 
   db    = module.platform.db["main"]
   cache = module.platform.cache["main"]

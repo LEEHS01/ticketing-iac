@@ -1,3 +1,7 @@
+output "environment" {
+  value = local.environment
+}
+
 output "endpoint" {
   value = "http://${module.platform.lb["web"].dns_name}:${local.infra.lb.listener_port}"
 }

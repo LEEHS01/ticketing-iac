@@ -25,7 +25,7 @@ locals {
 
     engine            = "mysql"
     engine_version    = "8.4"
-    instance_class    = "db.t4g.micro"
+    instance_class    = var.db_instance_class
     allocated_storage = 20
     port              = 3306
     db_name           = "ticketing"
@@ -36,7 +36,7 @@ locals {
     name = "main"
 
     engine_version = "7.1"
-    node_type      = "cache.t4g.micro"
+    node_type      = var.cache_node_type
     port           = 6379
   }
 }

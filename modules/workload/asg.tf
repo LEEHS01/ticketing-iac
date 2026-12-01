@@ -120,4 +120,10 @@ resource "aws_autoscaling_group" "this" {
     value               = data.aws_default_tags.this.tags["ManagedBy"]
     propagate_at_launch = false
   }
+
+  tag {
+    key                 = "Environment"
+    value               = data.aws_default_tags.this.tags["Environment"]
+    propagate_at_launch = false
+  }
 }

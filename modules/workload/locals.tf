@@ -3,7 +3,7 @@ locals {
     name = "web"
 
     ami           = data.aws_ami.amazon_linux.id
-    instance_type = "t3.micro"
+    instance_type = var.instance_type
 
     user_data_base64 = base64encode(templatefile("${path.module}/templates/user_data.sh.tpl", {
       region        = data.aws_region.current.region
@@ -22,9 +22,9 @@ locals {
   asg = {
     name = "web"
 
-    min_size         = 1
-    max_size         = 2
-    desired_capacity = 2
+    min_size         = var.asg_min_size
+    max_size         = var.asg_max_size
+    desired_capacity = var.asg_desired_capacity
 
     health_check_grace_period = 420
   }
