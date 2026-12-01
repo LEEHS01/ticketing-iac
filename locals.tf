@@ -19,6 +19,11 @@ locals {
       port        = var.service_port
       cidr_blocks = var.cidr_blocks
     }
+
+    user_data_base64 = base64encode(templatefile("${path.module}/templates/user_data.sh.tpl", {
+      service_port = var.service_port
+      image_tag    = var.app_image_tag
+    }))
   }
 
   iamrole = {

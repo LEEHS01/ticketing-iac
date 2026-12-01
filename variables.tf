@@ -30,3 +30,14 @@ variable "cidr_blocks" {
     error_message = "cidr_blocks는 최소 1개 이상의 CIDR을 포함해야 한다."
   }
 }
+
+variable "app_image_tag" {
+  type        = string
+  default     = "4.0"
+  description = "배포할 애플리케이션 이미지 태그 (harpda/ticketing-backend, harpda/ticketing-frontend)"
+
+  validation {
+    condition     = can(regex("^[0-9]+\\.[0-9]+$", var.app_image_tag))
+    error_message = "app_image_tag는 4.0 처럼 숫자.숫자 형식이어야 한다."
+  }
+}

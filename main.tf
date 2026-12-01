@@ -55,6 +55,9 @@ resource "aws_instance" "this" {
   vpc_security_group_ids = [aws_security_group.this.id]
   iam_instance_profile   = aws_iam_instance_profile.this.name
 
+  user_data_base64            = local.instance.user_data_base64
+  user_data_replace_on_change = true
+
   root_block_device {
     volume_size = local.instance.volume_size
     volume_type = "gp3"
