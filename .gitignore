@@ -1,0 +1,15 @@
+# Provider 바이너리, 모듈 캐시
+.terraform/
+
+# State (리소스 ID, 계정 정보가 들어 있다)
+*.tfstate
+*.tfstate.*
+
+# plan 출력물, 크래시 로그
+*.tfplan
+crash.log
+crash.*.log
+
+# 비밀 값을 담은 변수 파일
+secret.tfvars
+*.secret.tfvars
