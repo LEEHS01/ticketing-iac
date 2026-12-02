@@ -1,4 +1,7 @@
+# 변수로 받은 값과 리소스 설정 값을 여기에 모은다. 리소스는 local 만 참조한다.
 locals {
+  namespace = var.namespace
+
   vpc = {
     name       = "main"
     cidr_block = "10.0.0.0/16"

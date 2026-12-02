@@ -5,7 +5,7 @@ resource "aws_subnet" "public_0" {
   availability_zone = local.subnet.public_0.availability_zone
 
   tags = {
-    Name = "${var.namespace}-subnet-${local.subnet.public_0.name}"
+    Name = "${local.namespace}-subnet-${local.subnet.public_0.name}"
   }
 }
 
@@ -15,7 +15,7 @@ resource "aws_subnet" "public_1" {
   availability_zone = local.subnet.public_1.availability_zone
 
   tags = {
-    Name = "${var.namespace}-subnet-${local.subnet.public_1.name}"
+    Name = "${local.namespace}-subnet-${local.subnet.public_1.name}"
   }
 }
 
@@ -23,7 +23,7 @@ resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
   tags = {
-    Name = "${var.namespace}-rtb-public"
+    Name = "${local.namespace}-rtb-public"
   }
 }
 
@@ -50,7 +50,7 @@ resource "aws_subnet" "private_0" {
   availability_zone = local.subnet.private_0.availability_zone
 
   tags = {
-    Name = "${var.namespace}-subnet-${local.subnet.private_0.name}"
+    Name = "${local.namespace}-subnet-${local.subnet.private_0.name}"
   }
 }
 
@@ -60,7 +60,7 @@ resource "aws_subnet" "private_1" {
   availability_zone = local.subnet.private_1.availability_zone
 
   tags = {
-    Name = "${var.namespace}-subnet-${local.subnet.private_1.name}"
+    Name = "${local.namespace}-subnet-${local.subnet.private_1.name}"
   }
 }
 
@@ -68,7 +68,7 @@ resource "aws_route_table" "private" {
   vpc_id = aws_vpc.this.id
 
   tags = {
-    Name = "${var.namespace}-rtb-private"
+    Name = "${local.namespace}-rtb-private"
   }
 }
 

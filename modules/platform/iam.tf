@@ -1,9 +1,9 @@
 resource "aws_iam_role" "this" {
-  name               = "${var.namespace}-iamrole-${local.iamrole.name}"
+  name               = "${local.namespace}-iamrole-${local.iamrole.name}"
   assume_role_policy = local.iamrole.assume_role_policy
 
   tags = {
-    Name = "${var.namespace}-iamrole-${local.iamrole.name}"
+    Name = "${local.namespace}-iamrole-${local.iamrole.name}"
   }
 }
 
@@ -13,16 +13,16 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 }
 
 resource "aws_iam_role_policy" "read_db_secret" {
-  name   = "read-db-secret"
+  name   = local.iam_role_policy.name
   role   = aws_iam_role.this.id
-  policy = data.aws_iam_policy_document.read_db_secret.json
+  policy = local.iam_role_policy.policy
 }
 
 resource "aws_iam_instance_profile" "this" {
-  name = "${var.namespace}-iamprofile-${local.iamrole.name}"
+  name = "${local.namespace}-iamprofile-${local.iamrole.name}"
   role = aws_iam_role.this.name
 
   tags = {
-    Name = "${var.namespace}-iamprofile-${local.iamrole.name}"
+    Name = "${local.namespace}-iamprofile-${local.iamrole.name}"
   }
 }

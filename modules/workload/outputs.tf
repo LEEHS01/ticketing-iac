@@ -6,11 +6,3 @@ output "asg" {
     }
   }
 }
-
-output "sg" {
-  value = {
-    (local.lt.name) = {
-      id = aws_security_group.this.id
-    }
-  }
-}

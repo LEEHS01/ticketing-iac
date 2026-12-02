@@ -3,7 +3,7 @@ resource "aws_eip" "nat" {
   domain = "vpc"
 
   tags = {
-    Name = "${var.namespace}-eip-nat"
+    Name = "${local.namespace}-eip-nat"
   }
 }
 
@@ -14,7 +14,7 @@ resource "aws_nat_gateway" "this" {
   depends_on = [aws_internet_gateway.this]
 
   tags = {
-    Name = "${var.namespace}-natgw-${local.vpc.name}"
+    Name = "${local.namespace}-natgw-${local.vpc.name}"
   }
 }
 

@@ -1,39 +1,39 @@
 resource "aws_db_subnet_group" "this" {
-  name       = "${var.namespace}-dbsubnet-${local.db.name}"
-  subnet_ids = var.data_subnets
+  name       = "${local.namespace}-dbsubnet-${local.db.name}"
+  subnet_ids = local.db.subnets
 
   tags = {
-    Name = "${var.namespace}-dbsubnet-${local.db.name}"
+    Name = "${local.namespace}-dbsubnet-${local.db.name}"
   }
 }
 
 # workload 의 Security Group 을 참조하면 의존 방향이 거꾸로 되므로 private 서브넷 CIDR 로 허용한다
 resource "aws_security_group" "db" {
-  name        = "${var.namespace}-sg-db-${local.db.name}"
-  description = "${var.namespace} RDS MySQL"
-  vpc_id      = var.vpc_id
+  name        = "${local.namespace}-sg-db-${local.db.name}"
+  description = "${local.namespace} RDS MySQL"
+  vpc_id      = local.vpc_id
 
   ingress {
     from_port   = local.db.port
     to_port     = local.db.port
     protocol    = "tcp"
-    cidr_blocks = var.data_allowed_cidrs
+    cidr_blocks = local.db.allowed_cidrs
   }
 
   tags = {
-    Name = "${var.namespace}-sg-db-${local.db.name}"
+    Name = "${local.namespace}-sg-db-${local.db.name}"
   }
 }
 
 resource "aws_db_instance" "this" {
-  identifier = "${var.namespace}-db-${local.db.name}"
+  identifier = "${local.namespace}-db-${local.db.name}"
 
   engine            = local.db.engine
   engine_version    = local.db.engine_version
   instance_class    = local.db.instance_class
   allocated_storage = local.db.allocated_storage
-  storage_type      = "gp3"
-  storage_encrypted = true
+  storage_type      = local.db.storage_type
+  storage_encrypted = local.db.storage_encrypted
 
   db_name  = local.db.db_name
   username = local.db.username
@@ -44,16 +44,15 @@ resource "aws_db_instance" "this" {
 
   db_subnet_group_name   = aws_db_subnet_group.this.name
   vpc_security_group_ids = [aws_security_group.db.id]
-  publicly_accessible    = false
-  multi_az               = false
+  publicly_accessible    = local.db.publicly_accessible
+  multi_az               = local.db.multi_az
 
-  # 실습용 설정: 백업과 최종 스냅샷 없이 바로 지울 수 있게 한다
-  backup_retention_period = 0
-  skip_final_snapshot     = true
-  deletion_protection     = false
-  apply_immediately       = true
+  backup_retention_period = local.db.backup_retention_period
+  skip_final_snapshot     = local.db.skip_final_snapshot
+  deletion_protection     = local.db.deletion_protection
+  apply_immediately       = local.db.apply_immediately
 
   tags = {
-    Name = "${var.namespace}-db-${local.db.name}"
+    Name = "${local.namespace}-db-${local.db.name}"
   }
 }

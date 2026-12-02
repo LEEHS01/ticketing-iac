@@ -1,13 +1,13 @@
 resource "aws_security_group" "lb" {
-  name        = "${var.namespace}-sg-alb-${local.lb.name}"
-  description = "${var.namespace} ALB"
-  vpc_id      = var.vpc_id
+  name        = "${local.namespace}-sg-alb-${local.lb.name}"
+  description = "${local.namespace} ALB"
+  vpc_id      = local.vpc_id
 
   ingress {
-    from_port   = var.lb_listener_port
-    to_port     = var.lb_listener_port
+    from_port   = local.lb.listener_port
+    to_port     = local.lb.listener_port
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = local.lb.ingress_cidrs
   }
 
   egress {
@@ -18,30 +18,30 @@ resource "aws_security_group" "lb" {
   }
 
   tags = {
-    Name = "${var.namespace}-sg-alb-${local.lb.name}"
+    Name = "${local.namespace}-sg-alb-${local.lb.name}"
   }
 }
 
 resource "aws_lb" "this" {
-  name               = "${var.namespace}-alb-${local.lb.name}"
+  name               = "${local.namespace}-alb-${local.lb.name}"
   load_balancer_type = "application"
-  internal           = false
-  subnets            = var.lb_subnets
+  internal           = local.lb.internal
+  subnets            = local.lb.subnets
   security_groups    = [aws_security_group.lb.id]
 
   tags = {
-    Name = "${var.namespace}-alb-${local.lb.name}"
+    Name = "${local.namespace}-alb-${local.lb.name}"
   }
 }
 
 resource "aws_lb_target_group" "this" {
-  name        = "${var.namespace}-tg-${local.lb.name}"
-  port        = var.lb_target_group_port
-  protocol    = "HTTP"
+  name        = "${local.namespace}-tg-${local.lb.name}"
+  port        = local.lb.target_group_port
+  protocol    = local.lb.protocol
   target_type = "instance"
-  vpc_id      = var.vpc_id
+  vpc_id      = local.vpc_id
 
-  deregistration_delay = 30
+  deregistration_delay = local.lb.deregistration_delay
 
   health_check {
     path                = local.lb.health_check.path
@@ -53,14 +53,14 @@ resource "aws_lb_target_group" "this" {
   }
 
   tags = {
-    Name = "${var.namespace}-tg-${local.lb.name}"
+    Name = "${local.namespace}-tg-${local.lb.name}"
   }
 }
 
 resource "aws_lb_listener" "this" {
   load_balancer_arn = aws_lb.this.arn
-  port              = var.lb_listener_port
-  protocol          = "HTTP"
+  port              = local.lb.listener_port
+  protocol          = local.lb.protocol
 
   default_action {
     type             = "forward"
@@ -68,6 +68,6 @@ resource "aws_lb_listener" "this" {
   }
 
   tags = {
-    Name = "${var.namespace}-listener-${local.lb.name}"
+    Name = "${local.namespace}-listener-${local.lb.name}"
   }
 }

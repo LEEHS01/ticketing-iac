@@ -1,9 +1,8 @@
+# 다른 계층이나 root 가 실제로 쓰는 값만 내보낸다
 output "lb" {
   value = {
     (local.lb.name) = {
-      arn               = aws_lb.this.arn
-      dns_name          = aws_lb.this.dns_name
-      security_group_id = aws_security_group.lb.id
+      dns_name = aws_lb.this.dns_name
     }
   }
 }
@@ -23,7 +22,6 @@ output "iamprofile" {
   value = {
     (local.iamrole.name) = {
       name = aws_iam_instance_profile.this.name
-      arn  = aws_iam_instance_profile.this.arn
     }
   }
 

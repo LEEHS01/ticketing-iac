@@ -1,14 +1,14 @@
 # 서비스 포트는 ALB 가 있는 public 서브넷에서만 받는다. SSH(22)는 열지 않는다
 resource "aws_security_group" "this" {
-  name        = "${var.namespace}-sg-instance-${local.lt.name}"
-  description = "${var.namespace} ${local.lt.name} instance"
-  vpc_id      = var.vpc_id
+  name        = "${local.namespace}-sg-instance-${local.lt.name}"
+  description = "${local.namespace} ${local.lt.name} instance"
+  vpc_id      = local.vpc_id
 
   ingress {
-    from_port   = var.service_port
-    to_port     = var.service_port
+    from_port   = local.lt.service_port
+    to_port     = local.lt.service_port
     protocol    = "tcp"
-    cidr_blocks = var.lb_cidrs
+    cidr_blocks = local.lt.ingress_cidrs
   }
 
   egress {
@@ -19,12 +19,12 @@ resource "aws_security_group" "this" {
   }
 
   tags = {
-    Name = "${var.namespace}-sg-instance-${local.lt.name}"
+    Name = "${local.namespace}-sg-instance-${local.lt.name}"
   }
 }
 
 resource "aws_launch_template" "this" {
-  name          = "${var.namespace}-lt-${local.lt.name}"
+  name          = "${local.namespace}-lt-${local.lt.name}"
   image_id      = local.lt.ami
   instance_type = local.lt.instance_type
   user_data     = local.lt.user_data_base64
@@ -33,46 +33,46 @@ resource "aws_launch_template" "this" {
   update_default_version = true
 
   iam_instance_profile {
-    name = var.instance_profile_name
+    name = local.lt.instance_profile_name
   }
 
   metadata_options {
     http_endpoint = "enabled"
-    http_tokens   = "required"
+    http_tokens   = local.lt.http_tokens
   }
 
   tag_specifications {
     resource_type = "instance"
 
-    tags = merge(data.aws_default_tags.this.tags, {
-      Name = "${var.namespace}-instance-${local.lt.name}"
+    tags = merge(local.default_tags, {
+      Name = "${local.namespace}-instance-${local.lt.name}"
     })
   }
 
   tag_specifications {
     resource_type = "volume"
 
-    tags = merge(data.aws_default_tags.this.tags, {
-      Name = "${var.namespace}-volume-${local.lt.name}"
+    tags = merge(local.default_tags, {
+      Name = "${local.namespace}-volume-${local.lt.name}"
     })
   }
 
   tags = {
-    Name = "${var.namespace}-lt-${local.lt.name}"
+    Name = "${local.namespace}-lt-${local.lt.name}"
   }
 }
 
 resource "aws_autoscaling_group" "this" {
-  name = "${var.namespace}-asg-${local.asg.name}"
+  name = "${local.namespace}-asg-${local.asg.name}"
 
   min_size         = local.asg.min_size
   max_size         = local.asg.max_size
   desired_capacity = local.asg.desired_capacity
 
-  vpc_zone_identifier = var.asg_subnets
-  target_group_arns   = var.target_group_arns
+  vpc_zone_identifier = local.asg.subnets
+  target_group_arns   = local.asg.target_group_arns
 
-  health_check_type         = "ELB"
+  health_check_type         = local.asg.health_check_type
   health_check_grace_period = local.asg.health_check_grace_period
 
   launch_template {
@@ -86,44 +86,44 @@ resource "aws_autoscaling_group" "this" {
     triggers = ["tag"]
 
     preferences {
-      min_healthy_percentage = 50
+      min_healthy_percentage = local.asg.min_healthy_percentage
     }
   }
 
   tag {
     key                 = "Name"
-    value               = "${var.namespace}-asg-${local.asg.name}"
+    value               = "${local.namespace}-asg-${local.asg.name}"
     propagate_at_launch = false
   }
 
   tag {
     key                 = "DeployVersion"
-    value               = var.deploy_version
+    value               = local.asg.deploy_version
     propagate_at_launch = true
   }
 
   # ASG 의 tag 블록에는 default_tags 가 적용되지 않아서 하나씩 적는다
   tag {
     key                 = "Organization"
-    value               = data.aws_default_tags.this.tags["Organization"]
+    value               = local.default_tags["Organization"]
     propagate_at_launch = false
   }
 
   tag {
     key                 = "Project"
-    value               = data.aws_default_tags.this.tags["Project"]
+    value               = local.default_tags["Project"]
     propagate_at_launch = false
   }
 
   tag {
     key                 = "ManagedBy"
-    value               = data.aws_default_tags.this.tags["ManagedBy"]
+    value               = local.default_tags["ManagedBy"]
     propagate_at_launch = false
   }
 
   tag {
     key                 = "Environment"
-    value               = data.aws_default_tags.this.tags["Environment"]
+    value               = local.default_tags["Environment"]
     propagate_at_launch = false
   }
 }

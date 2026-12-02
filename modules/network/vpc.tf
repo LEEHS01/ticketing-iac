@@ -4,7 +4,7 @@ resource "aws_vpc" "this" {
   enable_dns_hostnames = true
 
   tags = {
-    Name = "${var.namespace}-vpc-${local.vpc.name}"
+    Name = "${local.namespace}-vpc-${local.vpc.name}"
   }
 }
 
@@ -12,6 +12,6 @@ resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id
 
   tags = {
-    Name = "${var.namespace}-igw-${local.vpc.name}"
+    Name = "${local.namespace}-igw-${local.vpc.name}"
   }
 }
